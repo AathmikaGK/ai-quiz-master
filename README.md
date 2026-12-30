@@ -55,3 +55,37 @@ Usage
   - Logout
   
       Log out securely to end your session.
+
+## Screenshots
+
+Screenshots use the sample quizzes from the database seeder.
+
+**Home: browse and search quizzes**
+
+![Home: browse and search quizzes](docs/screenshots/home.png)
+
+**Taking a quiz**
+
+![Taking a quiz](docs/screenshots/quiz.png)
+
+**Quiz history and scores**
+
+![Quiz history and scores](docs/screenshots/history.png)
+
+**My quizzes**
+
+![My quizzes](docs/screenshots/my-quizzes.png)
+
+**Create a quiz**
+
+![Create a quiz](docs/screenshots/create-quiz.png)
+
+**Sign in**
+
+![Sign in](docs/screenshots/login.png)
+
+**Welcome**
+
+![Welcome](docs/screenshots/welcome.png)
+
+
