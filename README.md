@@ -1,68 +1,51 @@
-QUIZ MASTER
+# AI Quiz Master
 
-- Introduction
-  
-The AI-Generated Quiz App is an intelligent quiz-generation platform powered by artificial intelligence. It dynamically creates engaging, topic-based quiz questions tailored to the user’s preferences or educational content. This tool is ideal for educators, students, and training professionals looking to create diverse quizzes effortlessly, ensuring varied and adaptive assessments.
+A desktop app that writes multiple-choice quizzes with a language model running on your own computer.
 
-- Key Benefits:
+This was a team project for CAB302 at QUT. This repository is a fork of the [original team repository](https://github.com/FindabhairDoolan/CAB302-AI-repo).
 
-Saves time by generating quizzes automatically
+![Home: browse and search quizzes](docs/screenshots/home.png)
 
-Supports a variety of topics and difficulty levels
+## Features
 
-Useful for test preparation, practice, and learning reinforcement
-Usage
-- Once the application is running:
+- Generate a quiz by choosing the topic, number of questions and difficulty
+- Take it in practice mode with no time limit, or in timed exam mode
+- Browse and search quizzes shared by other users
+- Edit the questions in quizzes you created
+- Review past attempts and scores, and retake a quiz
+- Download a quiz as a text file
 
-  - Login / Register
+## Built with
 
-      New users can create an account.
-    
-      Existing users can log in to access all features and personalized content.
-    
-  - Create a Quiz
-  
-      Choose a topic, number of questions, and difficulty level (Easy, Medium, Hard).
-      
-      The app uses AI to generate unique quiz questions based on your selections.
-  
-  - Select Quiz Mode
-  
-      📝 Practice Mode: No time limit; ideal for relaxed learning and self-paced study.
-      
-      ⏱️ Exam Mode: Timed quiz; the app automatically sets a countdown timer based on the number and difficulty of questions. Great for test preparation.
-      
-  - Take Quizzes
-  
-      Attempt quizzes you’ve created or browse quizzes shared by other users.
-      
-      Instant feedback and scoring provided after each attempt (configurable per mode).
-  
-  - View Score History
-  
-      Access your past scores, quiz topics, and timestamps.
-      
-      Use the history to monitor your progress over time.
-      
-  - Edit Quiz Questions
-  
-      Modify any of your created quizzes to correct, update, or improve the content.
-      
-  - Download Quizzes
-  
-      Export quizzes as PDF or plain text for offline use or study.
-  
-  - Logout
-  
-      Log out securely to end your session.
+Java 21, JavaFX, SQLite, Ollama with Llama 3.2, Maven and JUnit 5
+
+## Run locally
+
+You need Java 21 and Maven. To generate quizzes you also need [Ollama](https://ollama.com). The rest of the app works without it.
+
+1. Download the model, and keep Ollama running:
+
+   ```bash
+   ollama pull llama3.2
+   ```
+
+2. Start the app:
+
+   ```bash
+   mvn compile exec:java -Dexec.mainClass=com.example.quizapp.Main
+   ```
+
+3. Sign up in the app. Your data is saved in `quizApp.db` in the project folder.
+
+Run the tests with:
+
+```bash
+mvn test
+```
 
 ## Screenshots
 
-Screenshots use the sample quizzes from the database seeder.
-
-**Home: browse and search quizzes**
-
-![Home: browse and search quizzes](docs/screenshots/home.png)
+These use the sample quizzes included in the code.
 
 **Taking a quiz**
 
@@ -83,9 +66,3 @@ Screenshots use the sample quizzes from the database seeder.
 **Sign in**
 
 ![Sign in](docs/screenshots/login.png)
-
-**Welcome**
-
-![Welcome](docs/screenshots/welcome.png)
-
-
