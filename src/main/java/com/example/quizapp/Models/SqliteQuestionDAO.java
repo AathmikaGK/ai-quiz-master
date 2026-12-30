@@ -1,10 +1,5 @@
 package com.example.quizapp.Models;
 
-import io.github.ollama4j.exceptions.OllamaBaseException;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.IOException;
 import java.sql.*;
 import java.util.*;
 
@@ -117,25 +112,14 @@ public class SqliteQuestionDAO implements IQuestionDAO {
 
     /**
      * Adds all AI generated questions for a quiz to the database
-     * @param JSONResponse The Ollama AI JSON response with the questions for the quiz
+     * @param questions the checked questions, see {@link QuizGenerator}
      * @param quizID the ID of the quiz the questions are for
      */
-    public void addAIQuestions(String JSONResponse, int quizID) {
-
-        JSONObject json = new JSONObject(JSONResponse);
-        JSONArray quizArray = json.getJSONArray("Quiz");
-        for (int i = 0; i < quizArray.length(); i++) {
-            JSONObject questionObj = quizArray.getJSONObject(i);
-
-            String questionText = questionObj.getString("question");
-            String correctAnswer = questionObj.getString("correctAnswer");
-            String incorrectAnswer1 = questionObj.getString("incorrectAnswer1");
-            String incorrectAnswer2 = questionObj.getString("incorrectAnswer2");
-            String incorrectAnswer3 = questionObj.getString("incorrectAnswer3");
-            Question question = new Question(quizID, questionText, correctAnswer, incorrectAnswer1, incorrectAnswer2, incorrectAnswer3);
+    public void addAIQuestions(List<Question> questions, int quizID) {
+        for (Question question : questions) {
+            question.setQuizID(quizID);
             addQuestion(question);
         }
-
     }
 
     /**

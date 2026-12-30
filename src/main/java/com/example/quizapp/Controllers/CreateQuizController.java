@@ -94,67 +94,19 @@ public class CreateQuizController {
         String userTopic = topicTextArea.getText();
         String selectedCountry = "Australia"; //Placeholder for if country selection is implemented
 
-        //The prompt sent to the AI to generate the quiz
-        String questionPrompt = String.format("You are a helpful assistant. Please output the following data as JSON:\n" +
-                        "            {\n" +
-                        "              \"Quiz\": [\n" +
-                        "                {\n" +
-                        "                  \"question\": \"...\",\n" +
-                        "                  \"correctAnswer\": \"...\",\n" +
-                        "                  \"incorrectAnswer1\": \"...\",\n" +
-                        "                  \"incorrectAnswer2\": \"...\",\n" +
-                        "                  \"incorrectAnswer3\": \"...\"\n" +
-                        "                }\n" +
-                        "              ]\n" +
-                        "            }\n" +
-                        "\n" +
-                        "            Populate the 'quiz' array with %d entries for %d questions on the topic of %s, subject of %s %s %s, %s difficulty .\n" +
-                        "            Use realistic data for:\n" +
-                        "            - question\n" +
-                        "            - correctAnswer\n" +
-                        "            - incorrectAnswer1\n" +
-                        "            - incorrectAnswer2\n" +
-                        "            - incorrectAnswer3\n" +
-                        "\n" +
-                        "            Only return valid JSON without additional commentary.\n"
-                , selectedQuestions, selectedQuestions, userTopic, selectedYearLevel, selectedCountry, selectedSubject, selectedDifficulty);
-        OllamaResponse generateQuestionResponse = new OllamaResponse(questionPrompt);
+        QuizGenerator generator = new QuizGenerator(
+                prompt -> new OllamaResponse(prompt).ollamaReturnJsonResponse(),
+                prompt -> new OllamaResponse(prompt).ollamaReturnResponse());
 
         try {
-            //Get quiz response from AI
-            String JSONResponse = generateQuestionResponse.ollamaReturnResponse();
-
-            //The prompt sent to the AI to generate a title
-            String titlePrompt = String.format("Generate a single title that summarises the topic of this " +
-                    "quiz:\n%s\nThe response is just one title in quotations like such: \"title\"", JSONResponse);
-            OllamaResponse generateTitleResponse = new OllamaResponse(titlePrompt);
-            String titleResponse = generateTitleResponse.ollamaReturnResponse();
-            //Remove quotations around the title
-            titleResponse = titleResponse.replaceAll("^\"|\"$", "");
+            //Get a checked quiz from AI. Nothing is saved until the whole quiz is ready
+            QuizGenerator.GeneratedQuiz generated = generator.generateQuiz(selectedQuestions, userTopic,
+                    selectedYearLevel, selectedCountry, selectedSubject, selectedDifficulty);
+            List<Question> questions = generated.questions();
+            int timeResponse = generated.timerSeconds();
 
             //Ensure the quiz title is unique if duplicates
-            titleResponse = generateUniqueQuizTitle(titleResponse);
-
-            //Request the AI to generate a default timer
-            String timePrompt = String.format("You are a helpful assistant. Please output the following data as JSON:\n" +
-                    "            {\n" +
-                    "              \"Quiz\": [\n" +
-                    "                {\n" +
-                    "                  \"timerSeconds\": \"...\",\n" +
-                    "                }\n" +
-                    "              ]\n" +
-                    "            }\n" +
-                    "\n" +
-                    "            Populate the 'quiz' array with a timer in seconds, the time should be a number with no unit provided." +
-                    " The time is based upon the provided quiz questions for a %s Australian student:\n" +
-                    "*Generated quiz here*\n" +
-                    "\n" +
-                    "            Use realistic data for:\n" +
-                    "            - timerSeconds\n" +
-                    "\n" +
-                    "            Only return valid JSON without additional commentary.\n", selectedYearLevel, JSONResponse);
-            OllamaResponse generateTimeResponse = new OllamaResponse(timePrompt);
-            int timeResponse = quizDAO.retrieveTimer(generateTimeResponse.ollamaReturnResponse());
+            String titleResponse = generateUniqueQuizTitle(generated.title());
 
             //Get current user to make them the quiz creator
             User user = AuthManager.getInstance().getCurrentUser();
@@ -166,10 +118,9 @@ public class CreateQuizController {
             //Get the current quiz now that ID has been auto incremented in database
             quiz = quizDAO.getQuizByName(titleResponse);
             QuizManager.getInstance().setCurrentQuiz(quiz);
-            int quizID = quizDAO.getQuizByName(titleResponse).getQuizID();
 
             //Add the generated questions to the database
-            questionDAO.addAIQuestions(JSONResponse, quizID);
+            questionDAO.addAIQuestions(questions, quiz.getQuizID());
 
             //Navigate to the quiz page
             QuizManager quizManager = QuizManager.getInstance();
@@ -178,14 +129,6 @@ public class CreateQuizController {
 
         } catch (Exception ex) {
             ex.printStackTrace();
-
-            //Delete wrongly generated quiz and questions if exists
-            Quiz failedQuiz = QuizManager.getInstance().getCurrentQuiz();
-            List<Question> failedQuestions = questionDAO.getQuestionsForQuiz(failedQuiz.getQuizID());
-            for (Question question : failedQuestions) {
-                questionDAO.deleteQuestion(question);
-            }
-            quizDAO.deleteQuiz(failedQuiz);
 
             //Display error window
             AlertManager.alertErrorWait("Quiz generation error", "An error occurred while generating your quiz, please try again.");

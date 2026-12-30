@@ -1,8 +1,6 @@
 package com.example.quizapp.Models;
 
 import javafx.scene.control.ComboBox;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -43,19 +41,6 @@ public class SqliteQuizDAO implements IQuizDAO {
      */
     public ComboBox<Integer> getQuestionDropdown() {
         return questionDropdown; // Return the ComboBox
-    }
-
-    /**
-     * Retrieves the quiz timer in seconds from the AI JSON response
-     * @param JSONResponse
-     * @return the timer for the quiz in seconds
-     */
-    public int retrieveTimer(String JSONResponse){
-        JSONObject json = new JSONObject(JSONResponse);
-        JSONArray quizArray = json.getJSONArray("Quiz");
-        JSONObject timerObj = quizArray.getJSONObject(0);
-
-        return timerObj.getInt("timerSeconds");
     }
 
     /**

@@ -4,8 +4,14 @@ import io.github.ollama4j.OllamaAPI;
 import io.github.ollama4j.exceptions.OllamaBaseException;
 import io.github.ollama4j.models.response.OllamaResult;
 import io.github.ollama4j.utils.OptionsBuilder;
+import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Map;
 
 /**
@@ -52,6 +58,34 @@ public class OllamaResponse {
         return null;
     }
 
+    /**
+     * Sends the prompt with Ollama's JSON format turned on, so the reply is constrained to JSON.
+     * The reply can still be cut short or miss fields, so it needs checking.
+     * Calls the HTTP API directly because ollama4j 1.0.100 cannot read chat replies from current Ollama.
+     * @return the reply text
+     * @throws IOException if Ollama cannot be reached or returns an error
+     * @throws InterruptedException
+     */
+    public String ollamaReturnJsonResponse() throws IOException, InterruptedException {
+        String body = new JSONObject()
+                .put("model", LLAMA)
+                .put("prompt", prompt)
+                .put("format", "json")
+                .put("stream", false)
+                .toString();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(host + "api/generate"))
+                .timeout(Duration.ofSeconds(120))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != HTTP_OK) {
+            throw new IOException("Ollama returned HTTP " + response.statusCode() + ": " + response.body());
+        }
+        return new JSONObject(response.body()).getString("response");
+    }
 
 }
 
